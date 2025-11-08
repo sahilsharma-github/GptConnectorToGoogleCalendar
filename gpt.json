@@ -1,0 +1,357 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Google Calendar API",
+		"description": "API for managing Google Calendar events and tasks. Integrates with Google Calendar and Tasks APIs to create, list, and manage calendar events and tasks.",
+		"version": "0.1"
+	},
+	"servers": [
+		{
+			"url": "https://3faaec1a03a0.ngrok-free.app"
+		}
+	],
+	"paths": {
+		"/": {
+			"get": {
+				"tags": [
+					"Health"
+				],
+				"summary": "Root",
+				"description": "Health check endpoint",
+				"operationId": "root__get",
+				"responses": {
+					"200": {
+						"description": "Successful Response",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/add_event": {
+			"post": {
+				"tags": [
+					"Events"
+				],
+				"summary": "Create a calendar event",
+				"description": "Adds a new event to the user's Google Calendar. The event will appear in their primary calendar with the specified start and end times, description, and location.",
+				"operationId": "add_event_add_event_post",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddEventRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Event created successfully with event ID, HTML link, and summary",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/HTTPValidationError"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/list_events": {
+			"get": {
+				"tags": [
+					"Events"
+				],
+				"summary": "List upcoming calendar events",
+				"description": "Retrieves upcoming events from the user's Google Calendar within the specified time window. Events are ordered by start time.",
+				"operationId": "list_events_list_events_get",
+				"parameters": [
+					{
+						"name": "max_results",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"default": 20,
+							"title": "Max Results"
+						}
+					},
+					{
+						"name": "hours_ahead",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "integer",
+							"default": 48,
+							"title": "Hours Ahead"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "List of events with details including ID, summary, start/end times, and HTML link",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/HTTPValidationError"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/add_task": {
+			"post": {
+				"tags": [
+					"Tasks"
+				],
+				"summary": "Create a task",
+				"description": "Adds a new task to Google Tasks. Tasks can appear in Google Calendar and the Tasks app. Tasks can have a due date and notes.",
+				"operationId": "add_task_add_task_post",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AddTaskRequest"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Task created successfully with task ID, title, due date, and self link",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					},
+					"422": {
+						"description": "Validation Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/HTTPValidationError"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"securitySchemes": {
+			"ApiKeyAuth": {
+				"type": "apiKey",
+				"in": "header",
+				"name": "X-API-Key",
+				"description": "Provide your API key here."
+			}
+		},
+		"schemas": {
+			"AddEventRequest": {
+				"properties": {
+					"summary": {
+						"type": "string",
+						"title": "Summary",
+						"description": "Event title or name"
+					},
+					"start_iso": {
+						"type": "string",
+						"title": "Start Iso",
+						"description": "ISO 8601 start time (e.g. 2025-11-06T19:30:00+05:30)"
+					},
+					"end_iso": {
+						"type": "string",
+						"title": "End Iso",
+						"description": "ISO 8601 end time"
+					},
+					"timezone": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Timezone",
+						"description": "IANA timezone identifier (e.g. America/New_York, Asia/Kolkata, Europe/London)",
+						"default": "Asia/Kolkata"
+					},
+					"description": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Description",
+						"description": "Event description or notes"
+					},
+					"location": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Location",
+						"description": "Event location or venue address"
+					},
+					"event_type": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Event Type",
+						"description": "Type of event: 'Event' or 'Task'",
+						"default": "Event"
+					}
+				},
+				"type": "object",
+				"required": [
+					"summary",
+					"start_iso",
+					"end_iso"
+				],
+				"title": "AddEventRequest"
+			},
+			"AddTaskRequest": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"title": "Title",
+						"description": "Task title or name"
+					},
+					"notes": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Notes",
+						"description": "Task notes or description"
+					},
+					"due_iso": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Due Iso",
+						"description": "Due date in RFC3339 format (e.g. 2025-11-06T20:00:00+05:30)"
+					},
+					"tasklist_id": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"title": "Tasklist Id",
+						"description": "Task list ID. Use '@default' for default task list",
+						"default": "@default"
+					}
+				},
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"title": "AddTaskRequest"
+			},
+			"HTTPValidationError": {
+				"properties": {
+					"detail": {
+						"items": {
+							"$ref": "#/components/schemas/ValidationError"
+						},
+						"type": "array",
+						"title": "Detail"
+					}
+				},
+				"type": "object",
+				"title": "HTTPValidationError"
+			},
+			"ValidationError": {
+				"properties": {
+					"loc": {
+						"items": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "integer"
+								}
+							]
+						},
+						"type": "array",
+						"title": "Location"
+					},
+					"msg": {
+						"type": "string",
+						"title": "Message"
+					},
+					"type": {
+						"type": "string",
+						"title": "Error Type"
+					}
+				},
+				"type": "object",
+				"required": [
+					"loc",
+					"msg",
+					"type"
+				],
+				"title": "ValidationError"
+			}
+		}
+	},
+	"security": [
+		{
+			"ApiKeyAuth": []
+		}
+	]
+}
